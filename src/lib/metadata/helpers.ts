@@ -5,11 +5,22 @@ const DEFAULT_FAVICON = '/favicon.ico';
 const MAX_TITLE_LENGTH = 60;
 
 /**
+ * Placeholder values from mock/seed data that must never surface in metadata
+ * (e.g. link previews). If the CMS returns one of these, we fall back to the
+ * real default so shared links never show "Lorem Ipsum".
+ */
+const PLACEHOLDER_NAMES = new Set(['lorem ipsum', 'placeholder']);
+
+/**
  * Resolves the artist name from site settings, falling back to the default.
+ * Rejects known placeholder/mock values so they never appear in metadata.
  */
 export function resolveArtistName(settings: SiteSettings | null): string {
   const name = settings?.artistName?.trim();
-  return name || DEFAULT_ARTIST_NAME;
+  if (!name || PLACEHOLDER_NAMES.has(name.toLowerCase())) {
+    return DEFAULT_ARTIST_NAME;
+  }
+  return name;
 }
 
 /**
