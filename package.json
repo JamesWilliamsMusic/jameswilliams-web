@@ -27,18 +27,18 @@
     "amazon-cognito-identity-js": "^6.3.20",
     "isomorphic-dompurify": "^2.16.0",
     "jose": "^5.10.0",
-    "next": "^14.2.0",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-google-recaptcha-v3": "^1.11.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@commitlint/cli": "^19",
     "@commitlint/config-conventional": "^19",
     "@semantic-release/changelog": "^6",
     "@semantic-release/git": "^10",
-    "@semantic-release/github": "^11",
+    "@semantic-release/github": "^12",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6",
     "@testing-library/react": "^16",
@@ -46,12 +46,12 @@
     "@types/jest": "^29",
     "@types/jest-axe": "^3.5.9",
     "@types/node": "^22",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "@typescript-eslint/eslint-plugin": "^7",
-    "@typescript-eslint/parser": "^7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
     "eslint": "^8",
-    "eslint-config-next": "^14",
+    "eslint-config-next": "^15.5.29",
     "eslint-config-prettier": "^9",
     "fast-check": "^4.9.0",
     "husky": "^9",
@@ -59,7 +59,7 @@
     "jest-axe": "^10.0.0",
     "jest-environment-jsdom": "^29",
     "prettier": "^3",
-    "semantic-release": "^24",
+    "semantic-release": "^25",
     "tailwindcss": "^4",
     "ts-jest": "^29",
     "ts-node": "^10.9.2",
@@ -67,5 +67,10 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.35"
+    }
   }
 }

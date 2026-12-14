@@ -12,7 +12,7 @@ import { verifyToken, type IdTokenClaims } from '@/lib/auth/tokens';
 import { COOKIE_NAMES } from '@/lib/auth/cookies';
 
 export async function GET() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const idToken = cookieStore.get(COOKIE_NAMES.ID_TOKEN)?.value;
 
   if (!idToken) {

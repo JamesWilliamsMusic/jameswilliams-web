@@ -47,7 +47,7 @@ export const signupSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   consentAccepted: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the privacy policy' }),
+    error: 'You must accept the privacy policy',
   }),
 });
 
@@ -80,9 +80,9 @@ export const resetPasswordSchema = z.object({
  */
 export const preferencesSchema = z.object({
   categories: z.object({
-    new_song: z.boolean({ required_error: 'new_song preference is required' }),
-    new_album: z.boolean({ required_error: 'new_album preference is required' }),
-    blog_post: z.boolean({ required_error: 'blog_post preference is required' }),
+    new_song: z.boolean({ error: 'new_song preference is required' }),
+    new_album: z.boolean({ error: 'new_album preference is required' }),
+    blog_post: z.boolean({ error: 'blog_post preference is required' }),
   }),
 });
 
