@@ -1,3 +1,10 @@
+## [1.19.2](https://github.com/JamesWilliamsMusic/jameswilliams-web/compare/v1.19.1...v1.19.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* refresh web dependencies and enable weekly Dependabot updates ([#49](https://github.com/JamesWilliamsMusic/jameswilliams-web/issues/49)) ([18097f8](https://github.com/JamesWilliamsMusic/jameswilliams-web/commit/18097f88b228903e2879918c763f9023190a6c13))
+
 ## [1.19.1](https://github.com/JamesWilliamsMusic/jameswilliams-web/compare/v1.19.0...v1.19.1) (2026-08-03)
 
 
