@@ -127,7 +127,7 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           VERSION: ${{ needs.check-approvals.outputs.version }}
         run: |
-          docker build \
+          docker build --platform linux/amd64 --provenance=false --sbom=false \
             --build-arg NEXT_PUBLIC_APP_URL=$PROD_APP_URL \
             --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY \
             -t $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION \

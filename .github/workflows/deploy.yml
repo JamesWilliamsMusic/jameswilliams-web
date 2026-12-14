@@ -1,6 +1,12 @@
 name: Deploy
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release version to redeploy to development (without v)
+        required: true
+        type: string
   push:
     branches:
       - main
@@ -83,14 +89,25 @@ jobs:
           BRANCH: ${{ github.ref_name }}
 
   build-and-deploy:
-    needs: release
-    if: needs.release.outputs.new_release_published == 'true'
+    needs: [quality, sast, release]
+    if: >-
+      !cancelled() && needs.quality.result == 'success' && needs.sast.result == 'success' &&
+      (needs.release.outputs.new_release_published == 'true' ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     permissions:
       id-token: write
       contents: read
     steps:
+      - name: Validate release version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/v{0}', inputs.version) || github.sha }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -119,9 +136,9 @@ jobs:
       - name: Build, tag, and push image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          VERSION: ${{ needs.release.outputs.new_release_version }}
+          VERSION: ${{ inputs.version || needs.release.outputs.new_release_version }}
         run: |
-          docker build \
+          docker build --platform linux/amd64 --provenance=false --sbom=false \
             --build-arg NEXT_PUBLIC_APP_URL=https://d1nfcqgwk0mjlu.cloudfront.net \
             --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY \
             -t $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION .
@@ -134,7 +151,7 @@ jobs:
       - name: Update Lambda function code
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          VERSION: ${{ needs.release.outputs.new_release_version }}
+          VERSION: ${{ inputs.version || needs.release.outputs.new_release_version }}
         run: |
           aws lambda update-function-code \
             --function-name $LAMBDA_FUNCTION_NAME \
