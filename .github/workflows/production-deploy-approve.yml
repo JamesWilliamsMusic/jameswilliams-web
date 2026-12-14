@@ -10,7 +10,7 @@ env:
   PROD_LAMBDA_FUNCTION_NAME: prod-music-portfolio-fn
   # GitHub usernames authorized to approve
   ADMIN_USER: joonochakma
-  JAMES_USER: jamesewilliamsmusic
+
 
 jobs:
   check-approvals:
@@ -21,7 +21,7 @@ jobs:
     outputs:
       approved: ${{ steps.check.outputs.approved }}
       version: ${{ steps.check.outputs.version }}
-      mfa_code: ${{ steps.check.outputs.mfa_code }}
+
     steps:
       - name: Verify issue has required labels
         id: labels
@@ -45,50 +45,14 @@ jobs:
         with:
           script: |
             const issue = context.payload.issue;
-            const adminUser = process.env.ADMIN_USER;
-            const jamesUser = process.env.JAMES_USER;
-
-            // Extract version from issue title
-            const versionMatch = issue.title.match(/v([\d.]+(?:-[\w.-]+)?)/);
-            const version = versionMatch ? versionMatch[1] : null;
-
-            if (!version) {
-              core.setOutput('approved', 'false');
-              return;
-            }
-
-            // Fetch all comments on the issue
-            const comments = await github.paginate(
-              github.rest.issues.listComments,
-              { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number }
-            );
-
-            let adminApproved = false;
-            let adminMfaCode = null;
-
-            for (const comment of comments) {
-              const body = comment.body.replace(/\r\n/g, '\n').trim();
-              const author = comment.user.login;
-
-              console.log(`Comment by ${author}: "${body}"`);
-
-              // Check admin approval with MFA
-              if (author === adminUser) {
-                const mfaMatch = body.match(/^APPROVE\s+MFA:\s*(\d{6})\s*$/im);
-                if (mfaMatch) {
-                  adminApproved = true;
-                  adminMfaCode = mfaMatch[1];
-                  console.log(`Admin MFA code captured: ${adminMfaCode}`);
-                }
-              }
-            }
-
-            console.log(`Admin approved: ${adminApproved}`);
-
-            if (adminApproved) {
+            const comment = context.payload.comment;
+            const version = issue.title.match(/^🚀 Production Deploy Approval: v(\d+\.\d+\.\d+(?:-[\w.-]+)?)$/)?.[1];
+            if (version && !issue.pull_request && issue.state === 'open' &&
+                issue.user.login === 'github-actions[bot]' &&
+                comment.user.login === process.env.ADMIN_USER &&
+                comment.body.trim() === 'APPROVE') {
               core.setOutput('approved', 'true');
               core.setOutput('version', version);
-              core.setOutput('mfa_code', adminMfaCode);
 
               // Update issue to indicate processing
               await github.rest.issues.addLabels({
@@ -103,83 +67,24 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: issue.number,
                 name: 'awaiting-approval'
-              }).catch(() => {});
+              });
 
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
-                body: `✅ **Both approvals received.** Starting production deploy of \`v${version}\`...\n\nDeployment will be tracked in this issue.`
+                body: `✅ **Admin approval received.** Starting production deploy of \`v${version}\`...\n\nDeployment will be tracked in this issue.`
               });
             } else {
               core.setOutput('approved', 'false');
             }
         env:
           ADMIN_USER: ${{ env.ADMIN_USER }}
-          JAMES_USER: ${{ env.JAMES_USER }}
 
-  verify-mfa:
-    needs: check-approvals
-    if: needs.check-approvals.outputs.approved == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
-    outputs:
-      mfa_valid: ${{ steps.verify.outputs.valid }}
-    steps:
-      - name: Verify TOTP code
-        id: verify
-        run: |
-          # Install oathtool for TOTP verification
-          sudo apt-get update -qq && sudo apt-get install -y -qq oathtool > /dev/null 2>&1
-
-          # Generate the expected TOTP code from the shared secret
-          EXPECTED=$(oathtool --totp --base32 "$TOTP_SECRET" 2>/dev/null)
-          # Also check the previous window (in case of clock drift)
-          PREVIOUS=$(oathtool --totp --base32 "$TOTP_SECRET" -N "-30seconds" 2>/dev/null)
-
-          MFA_CODE="${{ needs.check-approvals.outputs.mfa_code }}"
-
-          if [ "$MFA_CODE" = "$EXPECTED" ] || [ "$MFA_CODE" = "$PREVIOUS" ]; then
-            echo "valid=true" >> $GITHUB_OUTPUT
-          else
-            echo "valid=false" >> $GITHUB_OUTPUT
-          fi
-        env:
-          TOTP_SECRET: ${{ secrets.PROD_DEPLOY_TOTP_SECRET }}
-
-      - name: Report MFA failure
-        if: steps.verify.outputs.valid == 'false'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.issue.number,
-              body: `❌ **MFA verification failed.** The provided TOTP code is invalid or expired.\n\nPlease post a new \`APPROVE MFA:<code>\` comment with a fresh code.`
-            });
-
-            await github.rest.issues.addLabels({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.issue.number,
-              labels: ['awaiting-approval']
-            });
-
-            await github.rest.issues.removeLabel({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.issue.number,
-              name: 'deploying'
-            }).catch(() => {});
 
   deploy-production:
-    needs: [check-approvals, verify-mfa]
-    if: |
-      needs.check-approvals.outputs.approved == 'true' &&
-      needs.verify-mfa.outputs.mfa_valid == 'true'
+    needs: check-approvals
+    if: needs.check-approvals.outputs.approved == 'true'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
