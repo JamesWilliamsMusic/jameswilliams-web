@@ -37,7 +37,7 @@
     "@commitlint/cli": "^19",
     "@commitlint/config-conventional": "^19",
     "@semantic-release/changelog": "^6",
-    "@semantic-release/git": "^10",
+    "@semantic-release/git": "^11",
     "@semantic-release/github": "^12",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6",
