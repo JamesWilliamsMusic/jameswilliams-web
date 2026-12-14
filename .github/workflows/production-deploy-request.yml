@@ -28,9 +28,11 @@ jobs:
 
       - name: Determine version
         id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          if [ -n "${{ github.event.inputs.version }}" ]; then
-            echo "tag=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          if [ -n "$REQUESTED_VERSION" ]; then
+            echo "tag=$REQUESTED_VERSION" >> $GITHUB_OUTPUT
           else
             echo "tag=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
           fi
@@ -68,23 +70,10 @@ jobs:
 
             ## Approval Required
 
-            This deployment requires **both** approvals before proceeding:
+            @joonochakma — reply with exactly \`APPROVE\` to deploy this release.
+            Never post a one-time code.
 
-            ### 1. Admin Approval (with MFA)
-            @${context.actor} — reply with:
-            \`\`\`
-            APPROVE MFA:<your-6-digit-totp-code>
-            \`\`\`
-
-            ### 2. James Approval
-            @JamesWilliamsMusic — reply with:
-            \`\`\`
-            APPROVE
-            \`\`\`
-
-            ---
-
-            ⏳ **Status:** Awaiting both approvals
+            ⏳ **Status:** Awaiting admin approval
             ⚠️ This issue will auto-close after 24 hours if not approved.
             `
             });
