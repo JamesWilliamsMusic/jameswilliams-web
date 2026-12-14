@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import PreferencesForm from '@/components/account/PreferencesForm';
 
 export const metadata = {
@@ -10,13 +11,13 @@ export default function PreferencesPage() {
     <main className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <a
+          <Link
             href="/"
             className="font-elegant text-3xl text-[var(--color-text)] hover:text-[var(--color-amber)] transition-colors duration-300 not-italic inline-block"
             style={{ fontStyle: 'italic' }}
           >
             James Williams
-          </a>
+          </Link>
         </div>
 
         <div className="bg-white/60 backdrop-blur-sm rounded-xl border border-[var(--color-surface2)] p-8 shadow-sm">
