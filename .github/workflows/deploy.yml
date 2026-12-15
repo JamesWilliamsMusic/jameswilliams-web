@@ -139,7 +139,7 @@ jobs:
           VERSION: ${{ inputs.version || needs.release.outputs.new_release_version }}
         run: |
           docker build --platform linux/amd64 --provenance=false --sbom=false \
-            --build-arg NEXT_PUBLIC_APP_URL=https://d1nfcqgwk0mjlu.cloudfront.net \
+            --build-arg NEXT_PUBLIC_APP_URL=https://dev.jameswilliamsmusic.com \
             --build-arg NEXT_PUBLIC_RECAPTCHA_SITE_KEY=$NEXT_PUBLIC_RECAPTCHA_SITE_KEY \
             -t $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$VERSION
@@ -163,7 +163,7 @@ jobs:
         run: |
           aws lambda update-function-configuration \
             --function-name $LAMBDA_FUNCTION_NAME \
-            --environment "Variables={WEBINY_API_URL=$WEBINY_API_URL,WEBINY_API_TOKEN=$WEBINY_API_TOKEN,COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID,COGNITO_CLIENT_ID=$COGNITO_CLIENT_ID,COGNITO_REGION=ap-southeast-2,FAN_PREFERENCES_TABLE=$FAN_PREFERENCES_TABLE,FAN_DELETION_AUDIT_TABLE=$FAN_DELETION_AUDIT_TABLE,KMS_KEY_ARN=$KMS_KEY_ARN,SES_FROM_EMAIL=$SES_FROM_EMAIL,CONTACT_RECIPIENT_EMAIL=$CONTACT_RECIPIENT_EMAIL,RECAPTCHA_SECRET_KEY=$RECAPTCHA_SECRET_KEY,COOKIE_DOMAIN=d1nfcqgwk0mjlu.cloudfront.net,COOKIE_SECURE=true,NEXT_PUBLIC_APP_URL=https://d1nfcqgwk0mjlu.cloudfront.net,NODE_ENV=production}"
+            --environment "Variables={WEBINY_API_URL=$WEBINY_API_URL,WEBINY_API_TOKEN=$WEBINY_API_TOKEN,COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID,COGNITO_CLIENT_ID=$COGNITO_CLIENT_ID,COGNITO_REGION=ap-southeast-2,FAN_PREFERENCES_TABLE=$FAN_PREFERENCES_TABLE,FAN_DELETION_AUDIT_TABLE=$FAN_DELETION_AUDIT_TABLE,KMS_KEY_ARN=$KMS_KEY_ARN,SES_FROM_EMAIL=$SES_FROM_EMAIL,CONTACT_RECIPIENT_EMAIL=$CONTACT_RECIPIENT_EMAIL,RECAPTCHA_SECRET_KEY=$RECAPTCHA_SECRET_KEY,COOKIE_DOMAIN=dev.jameswilliamsmusic.com,COOKIE_SECURE=true,NEXT_PUBLIC_APP_URL=https://dev.jameswilliamsmusic.com,NODE_ENV=production}"
 
       - name: Invalidate CloudFront cache
         run: |
