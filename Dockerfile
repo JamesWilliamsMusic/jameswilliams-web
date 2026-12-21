@@ -1,5 +1,5 @@
 # Build stage
-FROM public.ecr.aws/docker/library/node:24-slim AS builder
+FROM public.ecr.aws/docker/library/node:26-slim AS builder
 WORKDIR /app
 
 # Only NEXT_PUBLIC_* vars are needed at build time (inlined into client JS by Next.js)
@@ -15,7 +15,7 @@ COPY . .
 RUN npm run build
 
 # Production stage
-FROM public.ecr.aws/docker/library/node:24-slim AS runner
+FROM public.ecr.aws/docker/library/node:26-slim AS runner
 
 COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.0.1 /lambda-adapter /opt/extensions/lambda-adapter
 
